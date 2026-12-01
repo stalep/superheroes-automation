@@ -5,10 +5,10 @@
 # SERVICE_HOST=localhost (The host the rest-fights application is running on)
 # SERVICE_PORT=8083 (The port the rest-fights application is running on)
 # SHARED_CONNECTIONS=400 (The number of connections to share across the requests)
-# USERS_PER_SEC=20 (The number of users per second)
-# MAX_SESSIONS=200 (The maximum number of hyperfoil sessions to make available)
+# USERS_PER_SEC=1000 (The number of users per second)
+# MAX_SESSIONS=2000 (The maximum number of hyperfoil sessions to make available)
 # DURATION=3m (The duration to run the benchmark)
-# WARMUP_DURATION=20s (The duration of the warmup phase of the benchmark)
+# WARMUP_DURATION=30s (The duration of the warmup phase of the benchmark)
 
 name: get-all-heroes
 http:
@@ -22,9 +22,9 @@ phases:
   - getAllHeroes:
       constantRate:
         startAfter: warmUp
-        usersPerSec: !param USERS_PER_SEC 20
-        maxSessions: !param MAX_SESSIONS 200
-        duration: !param DURATION 1m
+        usersPerSec: !param USERS_PER_SEC 1000
+        maxSessions: !param MAX_SESSIONS 2000
+        duration: !param DURATION 3m
         scenario:
           - getAllHeroes: &getAllHeroes
               - httpRequest:
@@ -35,7 +35,7 @@ phases:
   - warmUp:
       increasingRate:
         initialUsersPerSec: 1
-        targetUsersPerSec: !param USERS_PER_SEC 20
+        targetUsersPerSec: !param USERS_PER_SEC 1000
         duration: !param WARMUP_DURATION 20s
         scenario:
           - getAllHeroes: *getAllHeroes

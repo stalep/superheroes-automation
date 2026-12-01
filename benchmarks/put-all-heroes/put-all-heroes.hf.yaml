@@ -1,0 +1,152 @@
+# This Hyperfoil benchmark runs a PUT to the /api/heroes endpoint
+# (bulk-array deserialization of 100 heroes — the heaviest JSON
+# deserialization path, exercising list-of-object binding)
+#
+# Parameters:
+#   SERVICE_PROTOCOL=http
+#   SERVICE_HOST=localhost
+#   SERVICE_PORT=8083
+#   SHARED_CONNECTIONS=400
+#   USERS_PER_SEC=50
+#   MAX_SESSIONS=200
+#   DURATION=2m
+#   WARMUP_DURATION=20s
+#   HERO_COUNT=100
+
+name: put-all-heroes
+http:
+  - protocol: !param SERVICE_PROTOCOL http
+    host: !param SERVICE_HOST localhost
+    port: !param SERVICE_PORT 8083
+    sharedConnections: !param SHARED_CONNECTIONS 400
+    useHttpCache: false
+
+phases:
+  - putAllHeroes:
+      constantRate:
+        startAfter: warmUp
+        usersPerSec: !param USERS_PER_SEC 50
+        maxSessions: !param MAX_SESSIONS 200
+        duration: !param DURATION 2m
+        scenario:
+          - putAllHeroes: &putAllHeroes
+              - httpRequest:
+                  PUT: /api/heroes
+                  headers:
+                    accept: application/json
+                    content-type: application/json
+                  body:
+                    text: !json |
+                      [
+                        {"name":"Hero 1","otherName":"Alt 1","level":1,"picture":"https://example.com/h1.jpg","powers":"P1"},
+                        {"name":"Hero 2","otherName":"Alt 2","level":2,"picture":"https://example.com/h2.jpg","powers":"P2"},
+                        {"name":"Hero 3","otherName":"Alt 3","level":3,"picture":"https://example.com/h3.jpg","powers":"P3"},
+                        {"name":"Hero 4","otherName":"Alt 4","level":4,"picture":"https://example.com/h4.jpg","powers":"P4"},
+                        {"name":"Hero 5","otherName":"Alt 5","level":5,"picture":"https://example.com/h5.jpg","powers":"P5"},
+                        {"name":"Hero 6","otherName":"Alt 6","level":6,"picture":"https://example.com/h6.jpg","powers":"P6"},
+                        {"name":"Hero 7","otherName":"Alt 7","level":7,"picture":"https://example.com/h7.jpg","powers":"P7"},
+                        {"name":"Hero 8","otherName":"Alt 8","level":8,"picture":"https://example.com/h8.jpg","powers":"P8"},
+                        {"name":"Hero 9","otherName":"Alt 9","level":9,"picture":"https://example.com/h9.jpg","powers":"P9"},
+                        {"name":"Hero 10","otherName":"Alt 10","level":10,"picture":"https://example.com/h10.jpg","powers":"P10"},
+                        {"name":"Hero 11","otherName":"Alt 11","level":11,"picture":"https://example.com/h11.jpg","powers":"P11"},
+                        {"name":"Hero 12","otherName":"Alt 12","level":12,"picture":"https://example.com/h12.jpg","powers":"P12"},
+                        {"name":"Hero 13","otherName":"Alt 13","level":13,"picture":"https://example.com/h13.jpg","powers":"P13"},
+                        {"name":"Hero 14","otherName":"Alt 14","level":14,"picture":"https://example.com/h14.jpg","powers":"P14"},
+                        {"name":"Hero 15","otherName":"Alt 15","level":15,"picture":"https://example.com/h15.jpg","powers":"P15"},
+                        {"name":"Hero 16","otherName":"Alt 16","level":16,"picture":"https://example.com/h16.jpg","powers":"P16"},
+                        {"name":"Hero 17","otherName":"Alt 17","level":17,"picture":"https://example.com/h17.jpg","powers":"P17"},
+                        {"name":"Hero 18","otherName":"Alt 18","level":18,"picture":"https://example.com/h18.jpg","powers":"P18"},
+                        {"name":"Hero 19","otherName":"Alt 19","level":19,"picture":"https://example.com/h19.jpg","powers":"P19"},
+                        {"name":"Hero 20","otherName":"Alt 20","level":20,"picture":"https://example.com/h20.jpg","powers":"P20"},
+                        {"name":"Hero 21","otherName":"Alt 21","level":1,"picture":"https://example.com/h21.jpg","powers":"P21"},
+                        {"name":"Hero 22","otherName":"Alt 22","level":2,"picture":"https://example.com/h22.jpg","powers":"P22"},
+                        {"name":"Hero 23","otherName":"Alt 23","level":3,"picture":"https://example.com/h23.jpg","powers":"P23"},
+                        {"name":"Hero 24","otherName":"Alt 24","level":4,"picture":"https://example.com/h24.jpg","powers":"P24"},
+                        {"name":"Hero 25","otherName":"Alt 25","level":5,"picture":"https://example.com/h25.jpg","powers":"P25"},
+                        {"name":"Hero 26","otherName":"Alt 26","level":6,"picture":"https://example.com/h26.jpg","powers":"P26"},
+                        {"name":"Hero 27","otherName":"Alt 27","level":7,"picture":"https://example.com/h27.jpg","powers":"P27"},
+                        {"name":"Hero 28","otherName":"Alt 28","level":8,"picture":"https://example.com/h28.jpg","powers":"P28"},
+                        {"name":"Hero 29","otherName":"Alt 29","level":9,"picture":"https://example.com/h29.jpg","powers":"P29"},
+                        {"name":"Hero 30","otherName":"Alt 30","level":10,"picture":"https://example.com/h30.jpg","powers":"P30"},
+                        {"name":"Hero 31","otherName":"Alt 31","level":11,"picture":"https://example.com/h31.jpg","powers":"P31"},
+                        {"name":"Hero 32","otherName":"Alt 32","level":12,"picture":"https://example.com/h32.jpg","powers":"P32"},
+                        {"name":"Hero 33","otherName":"Alt 33","level":13,"picture":"https://example.com/h33.jpg","powers":"P33"},
+                        {"name":"Hero 34","otherName":"Alt 34","level":14,"picture":"https://example.com/h34.jpg","powers":"P34"},
+                        {"name":"Hero 35","otherName":"Alt 35","level":15,"picture":"https://example.com/h35.jpg","powers":"P35"},
+                        {"name":"Hero 36","otherName":"Alt 36","level":16,"picture":"https://example.com/h36.jpg","powers":"P36"},
+                        {"name":"Hero 37","otherName":"Alt 37","level":17,"picture":"https://example.com/h37.jpg","powers":"P37"},
+                        {"name":"Hero 38","otherName":"Alt 38","level":18,"picture":"https://example.com/h38.jpg","powers":"P38"},
+                        {"name":"Hero 39","otherName":"Alt 39","level":19,"picture":"https://example.com/h39.jpg","powers":"P39"},
+                        {"name":"Hero 40","otherName":"Alt 40","level":20,"picture":"https://example.com/h40.jpg","powers":"P40"},
+                        {"name":"Hero 41","otherName":"Alt 41","level":1,"picture":"https://example.com/h41.jpg","powers":"P41"},
+                        {"name":"Hero 42","otherName":"Alt 42","level":2,"picture":"https://example.com/h42.jpg","powers":"P42"},
+                        {"name":"Hero 43","otherName":"Alt 43","level":3,"picture":"https://example.com/h43.jpg","powers":"P43"},
+                        {"name":"Hero 44","otherName":"Alt 44","level":4,"picture":"https://example.com/h44.jpg","powers":"P44"},
+                        {"name":"Hero 45","otherName":"Alt 45","level":5,"picture":"https://example.com/h45.jpg","powers":"P45"},
+                        {"name":"Hero 46","otherName":"Alt 46","level":6,"picture":"https://example.com/h46.jpg","powers":"P46"},
+                        {"name":"Hero 47","otherName":"Alt 47","level":7,"picture":"https://example.com/h47.jpg","powers":"P47"},
+                        {"name":"Hero 48","otherName":"Alt 48","level":8,"picture":"https://example.com/h48.jpg","powers":"P48"},
+                        {"name":"Hero 49","otherName":"Alt 49","level":9,"picture":"https://example.com/h49.jpg","powers":"P49"},
+                        {"name":"Hero 50","otherName":"Alt 50","level":10,"picture":"https://example.com/h50.jpg","powers":"P50"},
+                        {"name":"Hero 51","otherName":"Alt 51","level":11,"picture":"https://example.com/h51.jpg","powers":"P51"},
+                        {"name":"Hero 52","otherName":"Alt 52","level":12,"picture":"https://example.com/h52.jpg","powers":"P52"},
+                        {"name":"Hero 53","otherName":"Alt 53","level":13,"picture":"https://example.com/h53.jpg","powers":"P53"},
+                        {"name":"Hero 54","otherName":"Alt 54","level":14,"picture":"https://example.com/h54.jpg","powers":"P54"},
+                        {"name":"Hero 55","otherName":"Alt 55","level":15,"picture":"https://example.com/h55.jpg","powers":"P55"},
+                        {"name":"Hero 56","otherName":"Alt 56","level":16,"picture":"https://example.com/h56.jpg","powers":"P56"},
+                        {"name":"Hero 57","otherName":"Alt 57","level":17,"picture":"https://example.com/h57.jpg","powers":"P57"},
+                        {"name":"Hero 58","otherName":"Alt 58","level":18,"picture":"https://example.com/h58.jpg","powers":"P58"},
+                        {"name":"Hero 59","otherName":"Alt 59","level":19,"picture":"https://example.com/h59.jpg","powers":"P59"},
+                        {"name":"Hero 60","otherName":"Alt 60","level":20,"picture":"https://example.com/h60.jpg","powers":"P60"},
+                        {"name":"Hero 61","otherName":"Alt 61","level":1,"picture":"https://example.com/h61.jpg","powers":"P61"},
+                        {"name":"Hero 62","otherName":"Alt 62","level":2,"picture":"https://example.com/h62.jpg","powers":"P62"},
+                        {"name":"Hero 63","otherName":"Alt 63","level":3,"picture":"https://example.com/h63.jpg","powers":"P63"},
+                        {"name":"Hero 64","otherName":"Alt 64","level":4,"picture":"https://example.com/h64.jpg","powers":"P64"},
+                        {"name":"Hero 65","otherName":"Alt 65","level":5,"picture":"https://example.com/h65.jpg","powers":"P65"},
+                        {"name":"Hero 66","otherName":"Alt 66","level":6,"picture":"https://example.com/h66.jpg","powers":"P66"},
+                        {"name":"Hero 67","otherName":"Alt 67","level":7,"picture":"https://example.com/h67.jpg","powers":"P67"},
+                        {"name":"Hero 68","otherName":"Alt 68","level":8,"picture":"https://example.com/h68.jpg","powers":"P68"},
+                        {"name":"Hero 69","otherName":"Alt 69","level":9,"picture":"https://example.com/h69.jpg","powers":"P69"},
+                        {"name":"Hero 70","otherName":"Alt 70","level":10,"picture":"https://example.com/h70.jpg","powers":"P70"},
+                        {"name":"Hero 71","otherName":"Alt 71","level":11,"picture":"https://example.com/h71.jpg","powers":"P71"},
+                        {"name":"Hero 72","otherName":"Alt 72","level":12,"picture":"https://example.com/h72.jpg","powers":"P72"},
+                        {"name":"Hero 73","otherName":"Alt 73","level":13,"picture":"https://example.com/h73.jpg","powers":"P73"},
+                        {"name":"Hero 74","otherName":"Alt 74","level":14,"picture":"https://example.com/h74.jpg","powers":"P74"},
+                        {"name":"Hero 75","otherName":"Alt 75","level":15,"picture":"https://example.com/h75.jpg","powers":"P75"},
+                        {"name":"Hero 76","otherName":"Alt 76","level":16,"picture":"https://example.com/h76.jpg","powers":"P76"},
+                        {"name":"Hero 77","otherName":"Alt 77","level":17,"picture":"https://example.com/h77.jpg","powers":"P77"},
+                        {"name":"Hero 78","otherName":"Alt 78","level":18,"picture":"https://example.com/h78.jpg","powers":"P78"},
+                        {"name":"Hero 79","otherName":"Alt 79","level":19,"picture":"https://example.com/h79.jpg","powers":"P79"},
+                        {"name":"Hero 80","otherName":"Alt 80","level":20,"picture":"https://example.com/h80.jpg","powers":"P80"},
+                        {"name":"Hero 81","otherName":"Alt 81","level":1,"picture":"https://example.com/h81.jpg","powers":"P81"},
+                        {"name":"Hero 82","otherName":"Alt 82","level":2,"picture":"https://example.com/h82.jpg","powers":"P82"},
+                        {"name":"Hero 83","otherName":"Alt 83","level":3,"picture":"https://example.com/h83.jpg","powers":"P83"},
+                        {"name":"Hero 84","otherName":"Alt 84","level":4,"picture":"https://example.com/h84.jpg","powers":"P84"},
+                        {"name":"Hero 85","otherName":"Alt 85","level":5,"picture":"https://example.com/h85.jpg","powers":"P85"},
+                        {"name":"Hero 86","otherName":"Alt 86","level":6,"picture":"https://example.com/h86.jpg","powers":"P86"},
+                        {"name":"Hero 87","otherName":"Alt 87","level":7,"picture":"https://example.com/h87.jpg","powers":"P87"},
+                        {"name":"Hero 88","otherName":"Alt 88","level":8,"picture":"https://example.com/h88.jpg","powers":"P88"},
+                        {"name":"Hero 89","otherName":"Alt 89","level":9,"picture":"https://example.com/h89.jpg","powers":"P89"},
+                        {"name":"Hero 90","otherName":"Alt 90","level":10,"picture":"https://example.com/h90.jpg","powers":"P90"},
+                        {"name":"Hero 91","otherName":"Alt 91","level":11,"picture":"https://example.com/h91.jpg","powers":"P91"},
+                        {"name":"Hero 92","otherName":"Alt 92","level":12,"picture":"https://example.com/h92.jpg","powers":"P92"},
+                        {"name":"Hero 93","otherName":"Alt 93","level":13,"picture":"https://example.com/h93.jpg","powers":"P93"},
+                        {"name":"Hero 94","otherName":"Alt 94","level":14,"picture":"https://example.com/h94.jpg","powers":"P94"},
+                        {"name":"Hero 95","otherName":"Alt 95","level":15,"picture":"https://example.com/h95.jpg","powers":"P95"},
+                        {"name":"Hero 96","otherName":"Alt 96","level":16,"picture":"https://example.com/h96.jpg","powers":"P96"},
+                        {"name":"Hero 97","otherName":"Alt 97","level":17,"picture":"https://example.com/h97.jpg","powers":"P97"},
+                        {"name":"Hero 98","otherName":"Alt 98","level":18,"picture":"https://example.com/h98.jpg","powers":"P98"},
+                        {"name":"Hero 99","otherName":"Alt 99","level":19,"picture":"https://example.com/h99.jpg","powers":"P99"},
+                        {"name":"Hero 100","otherName":"Alt 100","level":20,"picture":"https://example.com/h100.jpg","powers":"P100"}
+                      ]
+              - check:
+                  status:
+                    - 201
+
+  - warmUp:
+      increasingRate:
+        initialUsersPerSec: 1
+        targetUsersPerSec: !param USERS_PER_SEC 50
+        duration: !param WARMUP_DURATION 20s
+        scenario:
+          - putAllHeroes: *putAllHeroes

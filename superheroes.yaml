@@ -6,8 +6,8 @@
 # locations-db: podman run -d -p 3306:3306 --name locations-db -e MARIADB_USER=locations -e MARIADB_PASSWORD=locations -e MARIADB_DATABASE=locations_database -e MARIADB_ROOT_PASSWORD=locations -e MARIADB_SKIP_TEST_DB=yes --replace mariadb:11.5
 
 # fights-kafka(deps: apicurio):            podman run -d -p 9092:9092 --name fights-kafka -e LOG_DIR=/tmp/logs -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092 --replace --entrypoint sh quay.io/strimzi/kafka:0.43.0-kafka-3.8.0 -c 'export CLUSTER_ID=$(bin/kafka-storage.sh random-uuid) && bin/kafka-storage.sh format -t ${CLUSTER_ID} -c config/kraft/server.properties && bin/kafka-server-start.sh config/kraft/server.properties --override advertised.listeners=${KAFKA_ADVERTISED_LISTENERS}'
-# rest-heroes-native(deps: heroes-db):     podman run -d -p 8083:8083 --name rest-heroes-native -e QUARKUS_DATASOURCE_REACTIVE_URL=postgresql://localhost:5432/heroes_database -e QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION=validate -e QUARKUS_DATASOURCE_USERNAME=superman -e QUARKUS_DATASOURCE_PASSWORD=superman -e QUARKUS_HIBERNATE_ORM_SQL_LOAD_SCRIPT=no-file -e QUARKUS_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="http://otel-collector:4317" --network host --replace quay.io/quarkus-super-heroes/rest-heroes:native-latest
-# rest-villains-native(deps: villains-db): podman run -d -p 8084:8084 --name rest-villains-native -e QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://localhost:5433/villains_database -e QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION=validate -e QUARKUS_DATASOURCE_USERNAME=superbad -e QUARKUS_DATASOURCE_PASSWORD=superbad -e QUARKUS_HIBERNATE_ORM_SQL_LOAD_SCRIPT=no-file -e QUARKUS_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="http://otel-collector:4317" --network host --replace quay.io/quarkus-super-heroes/rest-villains:native-latest
+# rest-heroes-native(deps: heroes-db):     podman run -d -p 8083:8083 --name rest-heroes-native -e QUARKUS_DATASOURCE_REACTIVE_URL=postgresql://localhost:5432/heroes_database -e QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY=validate -e QUARKUS_DATASOURCE_USERNAME=superman -e QUARKUS_DATASOURCE_PASSWORD=superman -e QUARKUS_HIBERNATE_ORM_SQL_LOAD_SCRIPT=no-file -e QUARKUS_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="http://otel-collector:4317" --network host --replace quay.io/quarkus-super-heroes/rest-heroes:native-latest
+# rest-villains-native(deps: villains-db): podman run -d -p 8084:8084 --name rest-villains-native -e QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://localhost:5433/villains_database -e QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY=validate -e QUARKUS_DATASOURCE_USERNAME=superbad -e QUARKUS_DATASOURCE_PASSWORD=superbad -e QUARKUS_HIBERNATE_ORM_SQL_LOAD_SCRIPT=no-file -e QUARKUS_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="http://otel-collector:4317" --network host --replace quay.io/quarkus-super-heroes/rest-villains:native-latest
 
 # rest-fights-native(): podman run -d -p 8084:8084 --name rest-fights-native -e QUARKUS_MONGODB_HOSTS=localhost:27017 -e QUARKUS_LIQUIBASE_MONGODB_MIGRATE_AT_START="false" -e QUARKUS_MONGODB_CREDENTIALS_USERNAME=superfight -e QUARKUS_MONGODB_CREDENTIALS_PASSWORD=superfight -e QUARKUS_STORK_HERO_SERVICE_SERVICE_DISCOVERY_ADDRESS_LIST=localhost:8083 -e QUARKUS_STORK_VILLAIN_SERVICE_SERVICE_DISCOVERY_ADDRESS_LIST=localhost:8084 -e MP_MESSAGING_CONNECTOR_SMALLRYE_KAFKA_APICURIO_REGISTRY_URL="http://localhost:8086/apis/registry/v2" -e KAFKA_BOOTSTRAP_SERVERS=PLAINTEXT://localhost:9092 --network host --replace quay.io/quarkus-super-heroes/rest-fights:native-latest
 
@@ -197,7 +197,7 @@ scripts:
         ${{= ${{MAP_USER_GROUP:false}} ? '--user "$(id -u):$(id -g)" ' : '' }}
         -p ${{HEROES_REST_PORT}}:8083
         -e QUARKUS_DATASOURCE_REACTIVE_URL=postgresql://${{HEROES_DB_HOSTNAME}}:${{HEROES_DB_PORT}}/heroes_database
-        -e QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION=validate
+        -e QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY=validate
         -e QUARKUS_DATASOURCE_USERNAME=superman
         -e QUARKUS_DATASOURCE_PASSWORD=superman
         -e QUARKUS_HIBERNATE_ORM_SQL_LOAD_SCRIPT=no-file
@@ -275,7 +275,7 @@ scripts:
         ${{= ${{MAP_USER_GROUP:false}} ? '--user "$(id -u):$(id -g)" ' : '' }}
         -p ${{VILLAINS_REST_PORT}}:8084
         -e QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://${{VILLAINS_DB_HOSTNAME}}:${{VILLAINS_DB_PORT}}/villains_database
-        -e QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION=validate
+        -e QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY=validate
         -e QUARKUS_DATASOURCE_USERNAME=superbad
         -e QUARKUS_DATASOURCE_PASSWORD=superbad
         -e QUARKUS_HIBERNATE_ORM_SQL_LOAD_SCRIPT=no-file
@@ -357,7 +357,7 @@ scripts:
         ${{= ${{MAP_USER_GROUP:false}} ? '--user "$(id -u):$(id -g)" ' : '' }}
         -p ${{LOCATIONS_GRPC_PORT}}:8089  
         -e QUARKUS_DATASOURCE_JDBC_URL=jdbc:mariadb://${{LOCATIONS_DB_HOSTNAME}}:${{LOCATIONS_DB_PORT}}/locations_database
-        -e QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION=validate
+        -e QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY=validate
         -e QUARKUS_DATASOURCE_USERNAME=locations
         -e QUARKUS_DATASOURCE_PASSWORD=locations
         -e QUARKUS_HIBERNATE_ORM_SQL_LOAD_SCRIPT=no-file
@@ -669,7 +669,7 @@ states:
   CONTAINER_RUNTIME: docker
   MAP_USER_GROUP: true
   IS_NATIVE: false
-  JAVA_OPTS_APPEND: "-Dquarkus.http.host=0.0.0.0 -Djava.util.logging.manager=org.jboss.logmanager.LogManager"
+  JAVA_OPTS_APPEND: "-Dquarkus.http.host=0.0.0.0 -Djava.util.logging.manager=org.jboss.logmanager.LogManager -Dio.netty.epoll.ioRatio=50"
 
   SUPERHEROES_REPO: https://github.com/quarkusio/quarkus-super-heroes.git
   SUPERHEROES_COMMIT: main

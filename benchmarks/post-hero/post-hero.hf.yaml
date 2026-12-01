@@ -1,0 +1,48 @@
+# This Hyperfoil benchmark runs a POST to the /api/heroes endpoint
+# (single-object deserialization + Bean Validation + MapStruct + create)
+#
+# Parameters:
+#   SERVICE_PROTOCOL=http
+#   SERVICE_HOST=localhost
+#   SERVICE_PORT=8083
+#   SHARED_CONNECTIONS=400
+#   USERS_PER_SEC=200
+#   MAX_SESSIONS=1000
+#   DURATION=2m
+#   WARMUP_DURATION=20s
+
+name: post-hero
+http:
+  - protocol: !param SERVICE_PROTOCOL http
+    host: !param SERVICE_HOST localhost
+    port: !param SERVICE_PORT 8083
+    sharedConnections: !param SHARED_CONNECTIONS 400
+    useHttpCache: false
+
+phases:
+  - postHero:
+      constantRate:
+        startAfter: warmUp
+        usersPerSec: !param USERS_PER_SEC 200
+        maxSessions: !param MAX_SESSIONS 1000
+        duration: !param DURATION 2m
+        scenario:
+          - postHero: &postHero
+              - httpRequest:
+                  POST: /api/heroes
+                  headers:
+                    accept: application/json
+                    content-type: application/json
+                  body:
+                    text: '{"name":"Chewbacca","otherName":"Chewie","level":5,"picture":"https://example.com/chewbacca.jpg","powers":"What a Wookiee"}'
+              - check:
+                  status:
+                    - 201
+
+  - warmUp:
+      increasingRate:
+        initialUsersPerSec: 1
+        targetUsersPerSec: !param USERS_PER_SEC 200
+        duration: !param WARMUP_DURATION 20s
+        scenario:
+          - postHero: *postHero
