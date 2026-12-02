@@ -32,11 +32,14 @@ scripts:
           then:
           - regex: (^[1-9][0-9]*$)
             then:
-            - set-state: ${{STATE_PID}}
-            - sh: ps --pid ${{${{STATE_PID}}}} -o cmd=
+            # verify the child is java BEFORE storing its pid: the for-each
+            # visits every child, and a later non-java child (e.g. the log
+            # tail) must not overwrite an already-found java pid
+            - sh: ps --pid ${{pid}} -o cmd=
               then:
               - regex: java
                 then:
+                - set-state: ${{STATE_PID}} ${{pid}}
                 - signal: stop
   # inspect the pid
   - sh: ps -p ${{${{STATE_PID}}}}
