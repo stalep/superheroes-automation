@@ -1,0 +1,20 @@
+# extend: unified.build.script.yaml
+# https://github.com/Hyperfoil/qDup/issues/252
+# only state allowed here - see run.sh
+#
+# jjq A/B variant: rest-heroes on jjq-quarkus (Quarkus 4), built from the
+# jjq-ab-jjq branch of the quarkus-super-heroes fork. Requires jjq
+# 0.2.5-SNAPSHOT in ~/.m2 on the SUT host. Pass the mock DB and heap via:
+#   -S MVN_BUILD_ARGS=-Dheroes.mock-db=true
+#   -S JAVA_OPTS_APPEND=...
+states:
+  SUPERHEROES_BUILD_REPO: https://github.com/stalep/quarkus-super-heroes.git
+  SUPERHEROES_BUILD_COMMIT: jjq-ab-jjq
+  IMAGE_REPOSITORY: localhost/my-base
+  BASE_IMAGE: java27-tem
+  BUILD_JAVA_VERSION: temurin-27
+  BASE_IMAGE_JAVA_VERSION: temurin-27
+  SUPERHEROES_CUSTOM_TAG: jjq-temurin27
+  BUILD_BASE_IMAGE: true
+  # the unified-build images wrap java in start-quarkus.sh
+  IS_ENTRYPOINT_WRAPPER: true

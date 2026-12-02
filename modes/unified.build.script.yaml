@@ -98,6 +98,7 @@ scripts:
           ./mvnw --no-transfer-progress clean package -DskipTests \
           -Dmaven.compiler.release=25 \
           -Dquarkus.http.host=0.0.0.0 \
+          ${{MVN_BUILD_ARGS:}} \
           -pl ${{= getProjects( ${{HEROES_ENABLED}}, ${{VILLAINS_ENABLED}}, ${{LOCATIONS_ENABLED}}, ${{FIGHTS_ENABLED}} )}} | tee /tmp/superheroes.build.log
         )
     - sh: |
@@ -190,6 +191,9 @@ states:
   # JDK baked into container base images, as a mise id (e.g. temurin-25)
   BASE_IMAGE_JAVA_VERSION:
   SUPERHEROES_CUSTOM_TAG:
+  # extra Maven arguments appended to the package command (e.g.
+  # -Dheroes.mock-db=true); later -D flags override the defaults above
+  MVN_BUILD_ARGS:
 
   MAP_USER_GROUP: false
 
