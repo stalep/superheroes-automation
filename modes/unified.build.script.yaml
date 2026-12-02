@@ -89,7 +89,11 @@ scripts:
     # clone the repository and checkout the proper commit/branch
     - sh: if [ -d ${{SUPERHEROES_BUILD_FOLDER}} ]; then rm -rf ${{SUPERHEROES_BUILD_FOLDER}}; fi
     - sh: git clone --quiet --depth 1 ${{SUPERHEROES_BUILD_REPO}} ${{SUPERHEROES_BUILD_FOLDER}}
-    - sh: cd ${{SUPERHEROES_BUILD_FOLDER}} && git fetch --depth 1 origin ${{SUPERHEROES_BUILD_COMMIT:main}} && git checkout ${{SUPERHEROES_BUILD_COMMIT:main}}
+    # checkout FETCH_HEAD: a single-branch shallow clone has no
+    # remote-tracking ref for other branches, so `git checkout <branch>`
+    # fails even after a successful fetch; FETCH_HEAD works for branches
+    # and commit shas alike
+    - sh: cd ${{SUPERHEROES_BUILD_FOLDER}} && git fetch --quiet --depth 1 origin ${{SUPERHEROES_BUILD_COMMIT:main}} && git checkout FETCH_HEAD
 
   build-jvm:
     - sh: >
