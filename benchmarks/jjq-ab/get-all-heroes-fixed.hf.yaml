@@ -1,0 +1,44 @@
+# Fixed-rate Hyperfoil benchmark for A/B CPU comparison at identical TPS.
+#
+# Parameters (with defaults) that can be adjusted:
+#   SERVICE_PROTOCOL=http
+#   SERVICE_HOST=localhost
+#   SERVICE_PORT=8083
+#   SHARED_CONNECTIONS=512 (high enough that no session blocks on connections)
+#   USERS_PER_SEC=30000    (fixed request rate; keep below the slowest stack's max)
+#   MAX_SESSIONS=8000
+#   WARMUP_USERS=32        (concurrent users during the warmup phase)
+#   WARMUP_DURATION=12s
+#   DURATION=20s
+#
+# A rate is "safe" when every stack sustains it with 0 errors and 0 timeouts
+# (check the Hyperfoil report); then JFR CPU samples are directly comparable.
+
+name: get-all-heroes-fixed
+http:
+  - protocol: !param SERVICE_PROTOCOL http
+    host: !param SERVICE_HOST localhost
+    port: !param SERVICE_PORT 8083
+    sharedConnections: !param SHARED_CONNECTIONS 512
+    useHttpCache: false
+
+phases:
+  - warmUp:
+      always:
+        users: !param WARMUP_USERS 32
+        duration: !param WARMUP_DURATION 12s
+        scenario:
+          - getAllHeroes: &getAllHeroes
+              - httpRequest:
+                  GET: /api/heroes
+                  headers:
+                    accept: application/json
+
+  - steady:
+      constantRate:
+        startAfter: warmUp
+        usersPerSec: !param USERS_PER_SEC 30000
+        maxSessions: !param MAX_SESSIONS 8000
+        duration: !param DURATION 20s
+        scenario:
+          - getAllHeroes: *getAllHeroes
