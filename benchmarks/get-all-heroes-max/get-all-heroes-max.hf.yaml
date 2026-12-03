@@ -1,0 +1,42 @@
+# Closed-loop (max-throughput) GET /api/heroes benchmark.
+#
+# The steady phase keeps a fixed number of concurrent users issuing requests
+# back-to-back (no think time): throughput is limited only by the service.
+# Parameters (with defaults):
+#   SERVICE_PROTOCOL=http
+#   SERVICE_HOST=localhost
+#   SERVICE_PORT=8083
+#   SHARED_CONNECTIONS=512
+#   CONCURRENT_USERS=64   (closed-loop users during the max phase)
+#   USERS_PER_SEC=10000   (warmup ramp target)
+#   WARMUP_DURATION=12s
+#   DURATION=60s
+
+name: get-all-heroes-max
+http:
+  - protocol: !param SERVICE_PROTOCOL http
+    host: !param SERVICE_HOST localhost
+    port: !param SERVICE_PORT 8083
+    sharedConnections: !param SHARED_CONNECTIONS 512
+    useHttpCache: false
+
+phases:
+  - warmUp:
+      increasingRate:
+        initialUsersPerSec: 1
+        targetUsersPerSec: !param USERS_PER_SEC 10000
+        duration: !param WARMUP_DURATION 12s
+        scenario:
+          - getAllHeroes: &getAllHeroes
+              - httpRequest:
+                  GET: /api/heroes
+                  headers:
+                    accept: application/json
+
+  - maxThroughput:
+      always:
+        startAfter: warmUp
+        users: !param CONCURRENT_USERS 64
+        duration: !param DURATION 60s
+        scenario:
+          - getAllHeroes: *getAllHeroes
