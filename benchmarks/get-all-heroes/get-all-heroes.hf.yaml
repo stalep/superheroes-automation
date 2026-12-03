@@ -11,6 +11,9 @@
 # WARMUP_DURATION=30s (The duration of the warmup phase of the benchmark)
 
 name: get-all-heroes
+# load-generator event loops (default in Hyperfoil is a SINGLE thread —
+# pegs one core when responses are large); spread the driver with more
+threads: !param DRIVER_THREADS 8
 http:
   - protocol: !param SERVICE_PROTOCOL http
     host: !param SERVICE_HOST localhost
